@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>GuitarTab-Setlist</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ============================
+         CONTROL BAR
+    ============================= -->
+    <div id="controls">
+
+        <button id="load-btn" class="icon-btn">Load Tab</button>
+
+        <button id="play-btn" class="icon-btn">
+            <svg id="play-icon" width="20" height="20" viewBox="0 0 24 24" fill="#7cdcff">
+                <polygon points="5,3 19,12 5,21"></polygon>
+            </svg>
+
+            <svg id="pause-icon" width="20" height="20" viewBox="0 0 24 24" fill="#7cdcff" style="display:none;">
+                <rect x="5" y="4" width="4" height="16"></rect>
+                <rect x="15" y="4" width="4" height="16"></rect>
+            </svg>
+        </button>
+
+        <label for="flow-slider">Flow</label>
+        <input type="range" id="flow-slider" min="40" max="240" value="120" class="futuristic-slider">
+
+        <!-- ============================
+             GUITAR BUTTON
+        ============================= -->
+        <button id="guitar-btn" class="icon-btn">Guitar</button>
+
+        <!-- ============================
+             GUITAR CONTEXT MENU
+        ============================= -->
+        <div id="guitar-menu" class="context-menu">
+            <div class="menu-item" data-mode="clean">Clean</div>
+            <div class="menu-item" data-mode="distortion">Distortion</div>
+            <div class="menu-item" data-mode="pluck">Pluck</div>
+        </div>
+
+    </div>
+
+    <!-- ============================
+         TAB INPUT
+    ============================= -->
+    <textarea id="tab-input"></textarea>
+
+    <!-- ============================
+         TAB DISPLAY
+    ============================= -->
+    <div id="tab-container"></div>
+
+    <!-- ============================
+         PLAYLINE
+    ============================= -->
+    <div id="play-line" style="
+        position:absolute;
+        width:2px;
+        background:#ff4444;
+        display:none;
+        z-index:9999;
+    "></div>
+
+    <script src="app.js"></script>
+    <script src="guitar.pluck.js"></script>
+    <script src="guitar.clean.js"></script>
+    <script src="guitar.distortion.js"></script>
+
+    <script>
+        // ============================
+        // GUITAR MENU LOGIC
+        // ============================
+        const guitarBtn = document.getElementById("guitar-btn");
+        const guitarMenu = document.getElementById("guitar-menu");
+
+        guitarBtn.addEventListener("click", () => {
+
+            // Position menu directly below the button
+            const rect = guitarBtn.getBoundingClientRect();
+            const controlsRect = document.getElementById("controls").getBoundingClientRect();
+
+            guitarMenu.style.left = (rect.left - controlsRect.left) + "px";
+            guitarMenu.style.top = (rect.bottom - controlsRect.top + 6) + "px";
+
+            guitarMenu.style.display =
+                guitarMenu.style.display === "block" ? "none" : "block";
+        });
+
+        // Close menu when clicking outside
+        document.addEventListener("click", (e) => {
+            if (!guitarBtn.contains(e.target) && !guitarMenu.contains(e.target)) {
+                guitarMenu.style.display = "none";
+            }
+        });
+
+        // ============================
+        // MENU ITEM CLICK HANDLER
+        // ============================
+        document.querySelectorAll(".menu-item").forEach(item => {
+            item.addEventListener("click", () => {
+                const mode = item.dataset.mode;
+
+                if (mode === "clean") {
+                    window.currentGuitarMode = "clean";
+                } else if (mode === "distortion") {
+                    window.currentGuitarMode = "distortion";
+                } else if (mode === "pluck") {
+                    window.currentGuitarMode = "pluck";
+                }
+
+                guitarMenu.style.display = "none";
+            });
+        });
+    </script>
+
+</body>
+</html>
